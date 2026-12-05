@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Air Conditioning Chiller Simulator — Reciprocating vs. LiBr–Water Absorption</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>❄️ Chiller Cycle Simulator</h1>
+    <nav id="mainNav" aria-label="Primary">
+      <button type="button" data-tab="welcome">Welcome</button>
+      <button type="button" data-tab="sim" class="active">Simulation</button>
+      <button type="button" data-tab="validation">Validation</button>
+      <button type="button" data-tab="credits">Credits</button>
+    </nav>
+    <div class="header-spacer"></div>
+    <div class="header-tools">
+      <div class="seg" role="group" aria-label="Unit System">
+        <button type="button" id="unitSI" class="on">SI (°C, kPa, kW)</button>
+        <button type="button" id="unitUS">US (°F, psia, RT)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- ===============================================================
+         TAB 1: WELCOME
+         =============================================================== -->
+    <section id="tab-welcome" class="tab-panel">
+      <div class="card">
+        <h2>Comparing Two Fundamental Air Conditioning Chiller Cycles</h2>
+        <p>
+          This interactive laboratory simulation visualizes a complete operating cycle for two fundamentally different
+          commercial air conditioning chillers delivering the <strong>exact same building cooling load</strong>:
+          a <strong>mechanical reciprocating vapor-compression chiller</strong> and a
+          <strong>chemistry-based Lithium Bromide–Water (LiBr–H₂O) single-effect absorption chiller</strong>.
+        </p>
+        <p style="margin-top: 12px;">
+          <button type="button" class="b big" id="btnStartSim">Launch Simulation →</button>
+          <button type="button" class="b" id="btnStartWalkthrough" style="margin-left: 8px;">Start Guided Walkthrough</button>
+        </p>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>⚙️ Reciprocating Vapor-Compression Chiller</h2>
+          <p class="muted">Work-driven mechanical cycle using a synthetic refrigerant (R-134a, R-410A, R-1234ze(E), or R-32).</p>
+          <ol class="step-list">
+            <li><strong>Evaporation (4 → 1):</strong> Cold two-phase refrigerant boils inside the evaporator, absorbing heat from the building's chilled-water loop.</li>
+            <li><strong>Mechanical Compression (1 → 2):</strong> A reciprocating piston compresses low-pressure vapor to high pressure and temperature using electrical shaft work (<code>W_comp</code>).</li>
+            <li><strong>Condensation (2 → 3):</strong> Hot high-pressure vapor rejects heat to cooling-tower water and condenses into subcooled liquid.</li>
+            <li><strong>Expansion (3 → 4):</strong> An isenthalpic Thermostatic Expansion Valve (TXV) drops the pressure abruptly, flashing part of the liquid into cold two-phase mist.</li>
+          </ol>
+          <p class="muted"><strong>Typical performance:</strong> High electrical COP (<code>4.0–6.0</code>), compact footprint, high operating pressures (<code>300–2,500 kPa</code>).</p>
+        </div>
+
+        <div class="card">
+          <h2>🧪 LiBr–Water Absorption Chiller</h2>
+          <p class="muted">Heat-driven thermochemical cycle using pure water (H₂O) as refrigerant and aqueous Lithium Bromide (LiBr) as absorbent.</p>
+          <ol class="step-list">
+            <li><strong>Deep-Vacuum Evaporation (9 → 10):</strong> Pure water boils at ~<code>5 °C</code> because the lower shell is held at ~<code>0.9 kPa</code> vacuum—chilling the building water loop.</li>
+            <li><strong>Chemical Absorption &amp; Thermal Regeneration (1 → 4):</strong> Hygroscopic strong LiBr solution chemically absorbs the water vapor; a tiny liquid pump (<code>W_pump &lt; 0.2 kW</code>) lifts the dilute solution to the Generator where heat (<code>Q_gen</code>) boils the water vapor back out.</li>
+            <li><strong>Condensation (7 → 8):</strong> High-pressure water vapor (~<code>6–8 kPa</code>) condenses against cooling-tower water.</li>
+            <li><strong>Throttling (8 → 9):</strong> Condensed water expands back into the deep-vacuum evaporator to repeat the cycle.</li>
+          </ol>
+          <p class="muted"><strong>Typical performance:</strong> Thermal COP (<code>0.68–0.78</code>), virtually zero electricity, ideal for waste heat, district steam, or solar thermal—requires monitoring the <strong>LiBr crystallization limit</strong>.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Explore Layered Depth</h3>
+        <p>
+          Use the <strong>Side-by-Side</strong> view to compare both chillers directly on the same cooling load, or switch to
+          <strong>Reciprocating Deep Dive</strong> / <strong>Absorption Deep Dive</strong> for full engineering state-point tables.
+          Toggle between <strong>Particles</strong> and <strong>Continuum</strong> visuals, switch between <strong>SI</strong> and
+          <strong>US/HVAC</strong> units at any time, inspect live automated conservation checks in the
+          <button type="button" class="link-btn" data-jump="validation">Validation</button> tab, or view authorship and provenance in
+          <button type="button" class="link-btn" data-jump="credits">Credits</button>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         TAB 2: SIMULATION
+         =============================================================== -->
+    <section id="tab-sim" class="tab-panel active">
+      <!-- Top Simulation Toolbar -->
+      <div class="sim-toolbar">
+        <div class="toolbar-group">
+          <span class="toolbar-label">View:</span>
+          <div class="seg" role="group" aria-label="View Mode">
+            <button type="button" id="viewSide" class="on">Side-by-Side</button>
+            <button type="button" id="viewRecip">Reciprocating Deep Dive</button>
+            <button type="button" id="viewAbsorp">Absorption Deep Dive</button>
+          </div>
+          <span class="toolbar-label" style="margin-left: 6px;">Visual:</span>
+          <div class="seg" role="group" aria-label="Visual Mode">
+            <button type="button" id="visParticles" class="on">Particles</button>
+            <button type="button" id="visContinuum">Continuum</button>
+          </div>
+        </div>
+
+        <div class="toolbar-group">
+          <button type="button" class="b" id="btnPlayPause">Pause</button>
+          <button type="button" class="b" id="btnWalkthrough">Guided Walkthrough</button>
+          <button type="button" class="b" id="btnReset">Reset</button>
+          <label style="display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--muted);">
+            Speed
+            <input type="range" id="slSpeed" min="0.25" max="2.5" step="0.25" value="1" style="width:76px;" />
+            <span id="valSpeed" style="color:#fff; font-weight:600; min-width:32px;">1.0×</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Guided Walkthrough Banner (hidden unless active) -->
+      <div class="walkthrough-bar" id="walkthroughBar">
+        <div class="walkthrough-text">
+          <div class="walkthrough-stage" id="wtStageTitle">Stage 1 of 4 — Evaporation</div>
+          <div class="walkthrough-desc" id="wtStageDesc"></div>
+        </div>
+        <div class="walkthrough-controls">
+          <button type="button" class="b" id="wtPrev">◀ Prev</button>
+          <button type="button" class="b" id="wtNext">Next ▶</button>
+          <button type="button" class="b" id="wtClose">Exit</button>
+        </div>
+      </div>
+
+      <!-- Live Comparative KPI Strip -->
+      <div class="kpi-strip">
+        <div class="kpi-box">
+          <div class="kpi-title">Matched Cooling Load</div>
+          <div class="kpi-val" id="kpiLoad">350.0 kW</div>
+          <div class="kpi-sub" id="kpiLoadSub">Chilled Water Supply</div>
+        </div>
+        <div class="kpi-box recip-accent">
+          <div class="kpi-title">Reciprocating COP (Elec)</div>
+          <div class="kpi-val" id="kpiRecipCOP">5.12</div>
+          <div class="kpi-sub" id="kpiRecipWork">W_comp = 68.4 kW</div>
+        </div>
+        <div class="kpi-box absorp-accent">
+          <div class="kpi-title">LiBr–H₂O COP (Thermal)</div>
+          <div class="kpi-val" id="kpiAbsorpCOP">0.74</div>
+          <div class="kpi-sub" id="kpiAbsorpHeat">Q_gen = 472 kW · W_p = 0.1 kW</div>
+        </div>
+        <div class="kpi-box recip-accent">
+          <div class="kpi-title">Recip. Tower Rejection</div>
+          <div class="kpi-val" id="kpiRecipRej">418.4 kW</div>
+          <div class="kpi-sub" id="kpiRecipPR">Pressure Ratio = 2.75</div>
+        </div>
+        <div class="kpi-box absorp-accent">
+          <div class="kpi-title">Absorp. Tower Rejection</div>
+          <div class="kpi-val" id="kpiAbsorpRej">822.0 kW</div>
+          <div class="kpi-sub" id="kpiCrystStatus">Crystallization: SAFE</div>
+        </div>
+      </div>
+
+      <!-- Dynamic Simulation Layout Container -->
+      <div id="simLayout" class="sim-grid-side">
+        <!-- Reciprocating Chiller Pane -->
+        <div class="chiller-pane" id="paneRecip">
+          <div class="pane-header">
+            <h2>⚙️ Reciprocating Chiller <span class="badge" id="badgeRef">R-134a</span></h2>
+            <span class="muted" style="font-size:12px;" id="subRecip">Vapor-Compression · Work-Driven</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="cvRecip" width="620" height="490"></canvas>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="cvPh" width="600" height="250"></canvas>
+          </div>
+        </div>
+
+        <!-- Absorption Chiller Pane -->
+        <div class="chiller-pane" id="paneAbsorp">
+          <div class="pane-header">
+            <h2>🧪 LiBr–Water Absorption Chiller <span class="badge orange" id="badgeCryst">SAFE</span></h2>
+            <span class="muted" style="font-size:12px;" id="subAbsorp">Single-Effect · Heat-Driven Vacuum</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="cvAbsorp" width="620" height="490"></canvas>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="cvDuhring" width="600" height="250"></canvas>
+          </div>
+        </div>
+
+        <!-- Deep-Dive Right Column (shown only in Single-Chiller Deep-Dive modes) -->
+        <div class="charts-col" id="paneDeepDive" style="display:none;">
+          <div class="chart-card">
+            <div class="chart-title-row">
+              <strong id="ddChartTitle">Thermodynamic Cycle Diagram</strong>
+              <span id="ddChartSub">Live synced state trajectory</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="cvDeepThermo" width="600" height="250"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title-row">
+              <strong>Side-by-Side Energy Balance</strong>
+              <span>Matched cooling load</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="cvDeepCompare" width="600" height="195"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title-row">
+              <strong id="ddTableTitle">Engineering State-Point Table</strong>
+              <span id="ddTableSub">Exact cycle properties</span>
+            </div>
+            <div class="table-wrap" id="ddTableContainer"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Energy Comparison Bar Chart (shown in Side-by-Side mode) -->
+      <div class="card" id="cardSideCompare" style="padding: 10px 14px;">
+        <div class="two-col" style="align-items: center;">
+          <div class="canvas-wrap">
+            <canvas id="cvSideCompare" width="600" height="195"></canvas>
+          </div>
+          <div class="role-box">
+            <h3 style="margin-bottom:6px;">Key Physics Contrast (Same Cooling Load)</h3>
+            <p style="font-size:13px;" id="contrastSummary"></p>
+            <div class="const-bar" id="refConstBar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Parameter Controls -->
+      <div class="controls-grid">
+        <!-- Shared Operating Conditions -->
+        <div class="setup-box">
+          <div class="ctrl-section-title">Shared Cooling &amp; Ambient Conditions</div>
+          <div class="ctrl-item">
+            <label class="ctrl-lbl" for="slLoad">
+              <span>Building Cooling Load (Q_load)</span>
+              <span class="val" id="valLoad">350 kW</span>
+            </label>
+            <input type="range" id="slLoad" min="50" max="1000" step="10" value="350" />
+          </div>
+          <div class="ctrl-item">
+            <label class="ctrl-lbl" for="slTevap">
+              <span>Evaporator Temp (T_evap)</span>
+              <span class="val" id="valTevap">5.5 °C</span>
+            </label>
+            <input type="range" id="slTevap" min="4.0" max="12.0" step="0.5" value="5.5" />
+          </div>
+          <div class="ctrl-item">
+            <label class="ctrl-lbl" for="slTcond">
+              <span>Condenser / Cooling Water Temp (T_cond)</span>
+              <span class="val" id="valTcond">38.0 °C</span>
+            </label>
+            <input type="range" id="slTcond" min="28.0" max="48.0" step="0.5" value="38.0" />
+          </div>
+        </div>
+
+        <!-- Reciprocating Chiller Controls -->
+        <div class="setup-box">
+          <div class="ctrl-section-title">Reciprocating Chiller Parameters</div>
+          <div class="ctrl-item">
+            <label class="ctrl-lbl" for="selRef">
+              <span>Refrigerant (4 Common Commercial Fluids)</span>
+            </label>
+            <select id="selRef" style="width:100%;">
+              <option value="R134a">R-134a — Medium-Pressure HFC Standard</option>
+              <option value="R410A">R-410A — High-Pressure AC Blend</option>
+              <option value="R1234ze">R-1234ze(E) — Ultra-Low-GWP HFO</option>
+              <option value="R32">R-32 — High-Capacity Lower-GWP HFC</option>
+            </select>
+          </div>
+          <div class="ctrl-item">
+            <label class="ctrl-lbl" for="slEtaIs">
+              <span>Compressor Isentropic Efficiency (η_is)</span>
+              <span class="val" id="valEtaIs">78%</span>
+            </label>
+            <input type="range" id="slEtaIs" min="60" max="90" step="1" value="78" />
+          </div>
+          <div class="ctrl-item">
+            <label class="ctrl-lbl" for="slSuperheat">
+              <span>Suction Superheat (ΔT_sh)</span>
+              <span class="val" id="valSuperheat">5.0 K</span>
+            </label>
+            <input type="range" id="slSuperheat" min="2.0" max="12.0" step="0.5" value="5.0" />
+          </div>
+        </div>
+
+        <!-- LiBr-Water Absorption Controls -->
+        <div class="setup-box">
+          <div class="ctrl-section-title">LiBr–Water Absorption Parameters</div>
+          <div class="ctrl-item">
+            <label class="ctrl-lbl" for="slTgen">
+              <span>Generator Heat Source Temp (T_gen)</span>
+              <span class="val" id="valTgen">88.0 °C</span>
+            </label>
+            <input type="range" id="slTgen" min="74.0" max="104.0" step="1.0" value="88.0" />
+          </div>
+          <div class="ctrl-item">
+            <label class="ctrl-lbl" for="slShx">
+              <span>Solution Heat Exchanger Eff. (ε_SHX)</span>
+              <span class="val" id="valShx">72%</span>
+            </label>
+            <input type="range" id="slShx" min="40" max="88" step="2" value="72" />
+          </div>
+          <div class="const-bar" id="absorpConstBar" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <!-- Expandable Engineering State-Point Tables in Side-by-Side Mode -->
+      <details class="card" id="sideTablesDetails">
+        <summary style="cursor:pointer; font-weight:600; color:#fff;">
+          Engineering State-Point Tables (Click to expand all thermodynamic states)
+        </summary>
+        <div class="two-col" style="margin-top: 12px;">
+          <div>
+            <h3>Reciprocating Cycle States (1–4)</h3>
+            <div class="table-wrap" id="sideTableRecip"></div>
+          </div>
+          <div>
+            <h3>LiBr–Water Absorption States (1–10)</h3>
+            <div class="table-wrap" id="sideTableAbsorp"></div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ===============================================================
+         TAB 3: VALIDATION (Light Reading Theme)
+         =============================================================== -->
+    <section id="tab-validation" class="tab-panel">
+      <div class="card">
+        <h2>Thermodynamic Validation &amp; Live Automated Checks</h2>
+        <p class="muted">
+          Every time you adjust a slider or switch refrigerants in the Simulation tab, the checks below re-evaluate
+          both chiller solvers against First Law conservation, Second Law Carnot bounds, and mass/salt balances.
+        </p>
+        <div id="validationSummary" style="margin: 10px 0; font-weight: 700;"></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Chiller</th>
+                <th>Verification Check</th>
+                <th>Criterion</th>
+                <th>Live Measured Value</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="validationTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3>Reciprocating Vapor-Compression Governing Equations</h3>
+          <div class="eq-block">
+            ṁ_r = Q_load / (h₁ − h₄)<br />
+            W_comp = ṁ_r · (h₂ − h₁) = ṁ_r · (h₂s − h₁) / η_is<br />
+            Q_cond = ṁ_r · (h₂ − h₃) = Q_load + W_comp<br />
+            COP_elec = Q_load / W_comp &lt; T_evap / (T_cond − T_evap)
+          </div>
+          <p class="muted" style="font-size:13px;">
+            Saturation pressures use NIST-calibrated Antoine curves for R-134a, R-410A, R-1234ze(E), and R-32;
+            latent heat of vaporization follows the Watson correlation down to the critical point.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>LiBr–Water Single-Effect Governing Equations</h3>
+          <div class="eq-block">
+            ṁ_w = ṁ_s + ṁ_r &nbsp;|&nbsp; ṁ_w · X_w = ṁ_s · X_s<br />
+            f = X_s / (X_s − X_w) &nbsp;(Circulation Ratio)<br />
+            Q_evap + Q_gen + W_pump = Q_cond + Q_abs<br />
+            COP_th = Q_load / (Q_gen + W_pump) &lt; [T_e/(T_c−T_e)]·[(T_g−T_c)/T_g]
+          </div>
+          <p class="muted" style="font-size:13px;">
+            Water saturation pressure uses the Buck equation under vacuum (~0.9–10 kPa). Solution equilibrium
+            concentrations follow ASHRAE Dühring relations with a live crystallization margin check at SHX exit (State 5).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         TAB 4: CREDITS & AI PROVENANCE (Light Reading Theme)
+         =============================================================== -->
+    <section id="tab-credits" class="tab-panel">
+      <div class="card">
+        <h2>Credits &amp; AI Provenance</h2>
+        <p>This project separates <strong>human authorship and legal ownership</strong> from <strong>AI tool and model provenance</strong>.</p>
+        <div class="two-col" style="margin-top: 12px;">
+          <div class="role-box">
+            <h3>Human Author &amp; Copyright Holder</h3>
+            <p><strong>James E. Mitchell</strong> — <em>Concept, Domain Director</em></p>
+            <p class="muted">Project concept, thermodynamic direction, scope, review, and copyright stewardship.</p>
+          </div>
+          <div class="role-box">
+            <h3>AI Tool &amp; Model Provenance</h3>
+            <p><strong>Google Antigravity</strong> (<em>Gemini 4 Neon</em>)</p>
+            <p class="muted">Thermodynamic cycle models (4-refrigerant vapor-compression and LiBr–H₂O absorption), particle and phase-change Canvas 2D visualization, synced P–h and Dühring charts, layout, page design, automated validation suite, and coding.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Open-Source License &amp; Copyright</h3>
+        <p>
+          Released under the <strong>MIT License</strong> — © 2026 James E. Mitchell. Source code is hosted on GitHub at
+          <a href="https://github.com/Aengineerdu/Chiller-Simulation-2026-12" target="_blank" rel="noopener noreferrer">github.com/Aengineerdu/Chiller-Simulation-2026-12</a>.
+        </p>
+        <p class="muted">
+          Only the human author appears in the repository <code>LICENSE</code> file: AI systems are tools, not legal persons, and cannot hold copyright or act as legal licensors.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Third-Party Open-Source Libraries</h3>
+        <p>
+          <strong>None.</strong> This application has zero external libraries or CDN dependencies; it is built entirely with plain HTML, CSS, and JavaScript using the browser's built-in HTML5 Canvas 2D API.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Model Assumptions, Limits &amp; Scientific References</h3>
+        <p>
+          This is an educational and exploratory proof-of-concept simulation comparing a steady-state reciprocating
+          vapor-compression chiller (R-134a, R-410A, R-1234ze(E), R-32) with a single-effect Lithium Bromide–Water
+          absorption chiller. Fluid properties use calibrated analytical correlations (Antoine, Watson, Buck, and
+          ASHRAE Dühring relations) rather than full Helmholtz equations of state, and heat exchangers assume steady
+          approach temperatures without pipe pressure drops.
+        </p>
+        <p>
+          <strong>Physics &amp; engineering references:</strong> ASHRAE Handbook — Fundamentals (Thermophysical Properties of Refrigerants &amp; LiBr–Water Solutions); Herold, Radermacher &amp; Klein, <em>Absorption Chillers and Heat Pumps</em>; Moran, Shapiro, Boettner &amp; Bailey, <em>Fundamentals of Engineering Thermodynamics</em>. See the
+          <button type="button" class="link-btn" data-jump="validation">Validation</button> tab for governing equations and live automated checks.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Contact</h3>
+        <p>Email: <a href="mailto:mitcheje@drexel.edu">mitcheje@drexel.edu</a></p>
+        <p>GitHub: <a href="https://github.com/Aengineerdu/Chiller-Simulation-2026-12" target="_blank" rel="noopener noreferrer">https://github.com/Aengineerdu/Chiller-Simulation-2026-12</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Concept &amp; Direction: <strong>James E. Mitchell</strong> · Thermodynamic Models, Design &amp; Code: Google Antigravity (Gemini 4 Neon) ·
+    Code: <a href="https://github.com/Aengineerdu/Chiller-Simulation-2026-12" target="_blank" rel="noopener noreferrer">MIT License on GitHub</a> ·
+    <button type="button" class="link-btn" data-jump="credits">Credits &amp; Provenance</button>
+  </footer>
+
+  <script src="js/thermo.js"></script>
+  <script src="js/canvas-recip.js"></script>
+  <script src="js/canvas-absorp.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
