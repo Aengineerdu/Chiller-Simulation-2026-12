@@ -750,3 +750,97 @@ body.light-page footer.site-footer {
 body.light-page footer.site-footer strong {
   color: #0f172a;
 }
+
+/* Hardware & Cutaways Tab Components */
+.photo-frame {
+  position: relative;
+  background: #0b0d12;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.photo-frame img {
+  display: block;
+  width: 100%;
+  height: 290px;
+  object-fit: cover;
+}
+
+.scale-overlay {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  background: rgba(11, 13, 18, 0.86);
+  color: #ffffff;
+  border: 1px solid #ff8a3d;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.photo-credit {
+  font-size: 12px;
+  color: #475569;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 5px;
+  padding: 8px 10px;
+  margin-top: 8px;
+}
+
+.part-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.part-pill {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #1e293b;
+  border-radius: 14px;
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.part-pill:hover {
+  background: #e2e8f0;
+}
+
+.part-pill.active {
+  background: #d9622b;
+  border-color: #c2410c;
+  color: #ffffff;
+}
+
+.insp-box {
+  background: #f8fafc;
+  border: 1px solid #d5dde8;
+  border-left: 4px solid #d9622b;
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+
+.insp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 14px;
+  color: #0f172a;
+}
+
+body.light-page .badge {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+}
+

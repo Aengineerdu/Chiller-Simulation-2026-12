@@ -12,6 +12,7 @@
     <nav id="mainNav" aria-label="Primary">
       <button type="button" data-tab="welcome">Welcome</button>
       <button type="button" data-tab="sim" class="active">Simulation</button>
+      <button type="button" data-tab="hardware">Hardware &amp; Cutaways</button>
       <button type="button" data-tab="validation">Validation</button>
       <button type="button" data-tab="credits">Credits</button>
     </nav>
@@ -328,7 +329,154 @@
     </section>
 
     <!-- ===============================================================
-         TAB 3: VALIDATION (Light Reading Theme)
+         TAB 3: HARDWARE & CUTAWAYS (Physical Reality, Scale & Cross-Sections)
+         =============================================================== -->
+    <section id="tab-hardware" class="tab-panel">
+      <div class="card">
+        <h2>Physical Reality: Real-World Size, Scale &amp; Internal Cutaways</h2>
+        <p>
+          Thermodynamic schematics make both chillers look similar in size, but in a real mechanical room they are
+          dramatically different pieces of industrial equipment. Below is a <strong>true-to-scale elevation</strong> at
+          a matched <strong>350 kW (100 US ton)</strong> commercial cooling capacity, followed by
+          <strong>open-licensed real-world photographs</strong> and <strong>interactive engineering cutaways</strong>
+          showing the actual internal hardware.
+        </p>
+      </div>
+
+      <!-- 1. True-to-Scale Physical Elevation -->
+      <div class="card">
+        <h3>1. True-to-Scale Footprint &amp; Elevation Comparison (~350 kW / 100 RT)</h3>
+        <p class="muted" style="font-size:13px;">
+          Drawn at identical physical scale with a 1.75 m (5'9") technician standing between both units. Toggle SI/US units in the top bar to switch dimensions.
+        </p>
+        <div class="canvas-wrap" style="margin-top:8px;">
+          <canvas id="cvScaleCompare" width="1120" height="310"></canvas>
+        </div>
+        <div class="table-wrap" style="margin-top:10px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Physical Characteristic (~350 kW / 100 RT)</th>
+                <th>Reciprocating Chiller (Water-Cooled)</th>
+                <th>LiBr–Water Absorption Chiller (Single-Effect)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Typical Footprint (L × W × H)</strong></td>
+                <td>~2.90 m × 1.10 m × 1.80 m (9.5' × 3.6' × 5.9')</td>
+                <td>~3.60 m × 1.60 m × 2.35 m (11.8' × 5.2' × 7.7')</td>
+              </tr>
+              <tr>
+                <td><strong>Typical Operating Weight</strong></td>
+                <td>~2.6 metric tons (~5,700 lbs)</td>
+                <td>~6.8 metric tons (~15,000 lbs — ~2.6× heavier)</td>
+              </tr>
+              <tr>
+                <td><strong>Operating Pressure Envelope</strong></td>
+                <td>High positive pressure (350–2,500 kPa)</td>
+                <td>Deep vacuum (0.9–8 kPa absolute — 1/100th atm!)</td>
+              </tr>
+              <tr>
+                <td><strong>Noise &amp; Vibration</strong></td>
+                <td>Higher (reciprocating pistons &amp; motor)</td>
+                <td>Very quiet (only small hermetic canned-motor pumps)</td>
+              </tr>
+              <tr>
+                <td><strong>Representative Manufacturers (Public Context)</strong></td>
+                <td>BITZER, Carrier, Trane, York (Johnson Controls), Copeland</td>
+                <td>York (Johnson Controls), Thermax, BROAD, Yazaki, Shuangliang</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2. Real-World Open-Licensed Photographs with Scale Context -->
+      <div class="two-col">
+        <div class="card">
+          <h3>2A. Real Hardware — Reciprocating Compressor Unit</h3>
+          <div class="photo-frame">
+            <img
+              src="https://commons.wikimedia.org/wiki/Special:FilePath/Cold_Room_Condensing_Unit_-_Bitzer_Compressor.jpg?width=900"
+              alt="Commercial semi-hermetic BITZER reciprocating compressor condensing unit"
+              loading="lazy"
+            />
+            <div class="scale-overlay">Scale ref: Semi-hermetic compressor body ≈ 0.75 m (2.5 ft) long</div>
+          </div>
+          <p style="font-size:13px;">
+            Real commercial <strong>BITZER</strong> semi-hermetic reciprocating compressor (foreground) mounted on a
+            packaged refrigeration/chiller condensing skid. Notice the bolted cast-iron cylinder heads, suction/discharge
+            shutoff valves, crankcase oil sight glass, and heavy-gauge copper discharge manifold.
+          </p>
+          <div class="photo-credit">
+            <strong>Manufacturer shown:</strong> BITZER Kühlmaschinenbau GmbH (commercial refrigeration/chiller compressor).<br />
+            <strong>Photograph:</strong> <em>Cold Room Condensing Unit - Bitzer Compressor.jpg</em> by Mesadbal, licensed under
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> via
+            <a href="https://commons.wikimedia.org/wiki/File:Cold_Room_Condensing_Unit_-_Bitzer_Compressor.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>.
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>2B. Real Hardware — Industrial LiBr–Water Absorption Chiller</h3>
+          <div class="photo-frame">
+            <img
+              src="https://commons.wikimedia.org/wiki/Special:FilePath/Absorptionsk%C3%A4ltemaschine_am_Transporter.jpg?width=900"
+              alt="1.4 MW industrial LiBr-water absorption chiller on flatbed semi-trailer with LiBr drums"
+              loading="lazy"
+            />
+            <div class="scale-overlay">Scale ref: Semi-trailer deck ≈ 2.5 m (8.2 ft) wide · 200 L LiBr drums ≈ 0.9 m tall</div>
+          </div>
+          <p style="font-size:13px;">
+            A real <strong>1.4 MW (400 RT)</strong> commercial LiBr–water absorption chiller loaded on a flatbed semi-trailer,
+            with blue 200-liter drums of aqueous Lithium Bromide solution strapped beside it. The trailer and drums give an
+            immediate sense of the massive welded vacuum drums and heavy structural rigging required.
+          </p>
+          <div class="photo-credit">
+            <strong>Equipment class:</strong> Commercial single/double-effect LiBr–H₂O absorption chiller (1.4 MW); comparable units are manufactured by York (Johnson Controls), Thermax, BROAD, Yazaki, and Shuangliang.<br />
+            <strong>Photograph:</strong> <em>Absorptionskältemaschine am Transporter.jpg</em> by Sensenschmied, licensed under
+            <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> via
+            <a href="https://commons.wikimedia.org/wiki/File:Absorptionsk%C3%A4ltemaschine_am_Transporter.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>.
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Interactive Engineering Cutaways -->
+      <div class="two-col">
+        <div class="card">
+          <h3>3A. Interactive Cutaway — Reciprocating Chiller</h3>
+          <div class="canvas-wrap">
+            <canvas id="cvCutRecip" width="680" height="430"></canvas>
+          </div>
+          <div class="part-pills" id="pillsRecip"></div>
+          <div class="insp-box" id="inspRecip"></div>
+        </div>
+
+        <div class="card">
+          <h3>3B. Interactive Cutaway — LiBr–Water Absorption Chiller</h3>
+          <div class="canvas-wrap">
+            <canvas id="cvCutAbsorp" width="680" height="430"></canvas>
+          </div>
+          <div class="part-pills" id="pillsAbsorp"></div>
+          <div class="insp-box" id="inspAbsorp"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Non-Proprietary Licensing &amp; Manufacturer Credit Note</h3>
+        <p class="muted" style="font-size:13px;">
+          All cutaway cross-sections and scale elevations on this page are <strong>100% original educational illustrations</strong>
+          created specifically for this open-source project under the MIT License—no proprietary manufacturer CAD files,
+          brochure drawings, or copyrighted product photographs are used. Public nominal dimensions represent typical
+          industry-wide ~350 kW (100 RT) commercial equipment envelopes; all manufacturer names (BITZER, Carrier, Trane,
+          York / Johnson Controls, Copeland, Thermax, BROAD, Yazaki, Shuangliang) are credited strictly as public industry
+          examples and remain trademarks of their respective owners.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         TAB 4: VALIDATION (Light Reading Theme)
          =============================================================== -->
     <section id="tab-validation" class="tab-panel">
       <div class="card">
@@ -418,9 +566,27 @@
       </div>
 
       <div class="card">
-        <h3>Third-Party Open-Source Libraries</h3>
+        <h3>Third-Party Open-Source Libraries &amp; Open-Licensed Media</h3>
         <p>
-          <strong>None.</strong> This application has zero external libraries or CDN dependencies; it is built entirely with plain HTML, CSS, and JavaScript using the browser's built-in HTML5 Canvas 2D API.
+          <strong>Software Libraries: None.</strong> This application has zero external JavaScript or CSS library dependencies; it is built entirely with plain HTML, CSS, and JavaScript using the browser's built-in HTML5 Canvas 2D API.
+        </p>
+        <p>
+          <strong>Open-Licensed Photographs (Hardware &amp; Cutaways tab):</strong>
+        </p>
+        <ul class="step-list" style="font-size:13.5px;">
+          <li>
+            <em>Cold Room Condensing Unit - Bitzer Compressor.jpg</em> (showing a BITZER semi-hermetic reciprocating compressor) — Photo by <strong>Mesadbal</strong>, licensed under
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> via
+            <a href="https://commons.wikimedia.org/wiki/File:Cold_Room_Condensing_Unit_-_Bitzer_Compressor.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>.
+          </li>
+          <li>
+            <em>Absorptionskältemaschine am Transporter.jpg</em> (1.4 MW industrial LiBr–water absorption chiller &amp; LiBr drums) — Photo by <strong>Sensenschmied</strong>, licensed under
+            <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> via
+            <a href="https://commons.wikimedia.org/wiki/File:Absorptionsk%C3%A4ltemaschine_am_Transporter.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>.
+          </li>
+        </ul>
+        <p class="muted" style="font-size:13px;">
+          All scale elevations and engineering cutaways are original MIT-licensed illustrations. Mentioned equipment manufacturers (BITZER, Carrier, Trane, York / Johnson Controls, Copeland, Thermax, BROAD, Yazaki, Shuangliang) are credited strictly for public nominal sizing context; no proprietary data or copyrighted CAD assets are used.
         </p>
       </div>
 
@@ -457,6 +623,7 @@
   <script src="js/canvas-recip.js"></script>
   <script src="js/canvas-absorp.js"></script>
   <script src="js/charts.js"></script>
+  <script src="js/hardware.js"></script>
   <script src="js/validation.js"></script>
   <script src="js/app.js"></script>
 </body>

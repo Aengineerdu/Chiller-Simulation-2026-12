@@ -213,8 +213,11 @@
     document.querySelectorAll('.tab-panel').forEach(panel => {
       panel.classList.toggle('active', panel.id === 'tab-' + tabName);
     });
-    // Light reading theme on Validation & Credits (exact Ideal Gas Simulator pattern)
-    document.body.classList.toggle('light-page', tabName === 'validation' || tabName === 'credits');
+    // Light reading theme on Hardware, Validation & Credits (exact Ideal Gas Simulator pattern)
+    document.body.classList.toggle('light-page', tabName === 'hardware' || tabName === 'validation' || tabName === 'credits');
+    if (tabName === 'hardware' && NS.HardwareUI) {
+      NS.HardwareUI.render();
+    }
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
@@ -297,12 +300,14 @@
       el('unitSI').classList.add('on');
       el('unitUS').classList.remove('on');
       updateReadouts();
+      if (NS.HardwareUI) NS.HardwareUI.render();
     });
     el('unitUS').addEventListener('click', () => {
       state.unitSys = 'US';
       el('unitUS').classList.add('on');
       el('unitSI').classList.remove('on');
       updateReadouts();
+      if (NS.HardwareUI) NS.HardwareUI.render();
     });
 
     // View Modes
@@ -411,6 +416,9 @@
     bindEvents();
     recompute();
     setViewMode('side');
+    if (NS.HardwareUI) {
+      NS.HardwareUI.init(() => state.unitSys);
+    }
     requestAnimationFrame(animate);
   }
 
